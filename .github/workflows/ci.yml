@@ -31,7 +31,7 @@ jobs:
         run: docker build -t fiapx-video-worker:${{ github.sha }} .
 
       - name: Scan Docker image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: fiapx-video-worker:${{ github.sha }}
           format: table
