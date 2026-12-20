@@ -1,0 +1,52 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: fiapx-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs,sns
+      - DEFAULT_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - DEBUG=0
+    volumes:
+      - ./docker/localstack/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "awslocal s3 ls s3://fiapx-videos-bucket >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  fiapx-video-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      localstack:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+      - AWS_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_S3_PATH_STYLE_ACCESS=true
+      - SQS_VIDEO_PROCESSING_QUEUE_URL=http://localstack:4566/000000000000/video-processing-queue
+      - SNS_VIDEO_EVENTS_TOPIC_ARN=arn:aws:sns:us-east-1:000000000000:video-events-topic
+      - S3_OUTPUT_BUCKET=fiapx-videos-bucket
+      - WORKER_CONCURRENCY=2
+      - WORKER_DEFAULT_FPS=1
+      - SQS_WAIT_TIME_SECONDS=5
+      - SQS_MAX_RECEIVE_COUNT=3
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: fiapx-prometheus
+    depends_on:
+      - fiapx-video-worker
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro

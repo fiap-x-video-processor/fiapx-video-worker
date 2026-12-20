@@ -1,0 +1,14 @@
+fiapx:
+  aws:
+    region: us-east-1
+    endpoint-url: ${AWS_ENDPOINT_URL:http://localhost:4566}
+    access-key: ${AWS_ACCESS_KEY_ID:test}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:test}
+    s3-path-style-access: true
+  worker:
+    work-dir: ${WORKER_TEMP_DIR:${java.io.tmpdir}/fiapx-worker}
+    wait-time-seconds: 5
+
+logging:
+  level:
+    com.fiapx.videoworker: DEBUG

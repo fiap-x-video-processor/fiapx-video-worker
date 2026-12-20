@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: "fiapx-video-worker"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["fiapx-video-worker:8082"]

@@ -1,0 +1,59 @@
+server:
+  port: ${SERVER_PORT:8082}
+  shutdown: graceful
+
+spring:
+  application:
+    name: fiapx-video-worker
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 60s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+fiapx:
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    endpoint-url: ${AWS_ENDPOINT_URL:}
+    access-key: ${AWS_ACCESS_KEY_ID:}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:}
+    s3-path-style-access: ${AWS_S3_PATH_STYLE_ACCESS:false}
+  worker:
+    enabled: ${WORKER_ENABLED:true}
+    processing-queue-url: ${SQS_VIDEO_PROCESSING_QUEUE_URL:http://localhost:4566/000000000000/video-processing-queue}
+    events-topic-arn: ${SNS_VIDEO_EVENTS_TOPIC_ARN:arn:aws:sns:us-east-1:000000000000:video-events-topic}
+    output-bucket: ${S3_OUTPUT_BUCKET:fiapx-videos-bucket}
+    work-dir: ${WORKER_TEMP_DIR:/tmp/fiapx-worker}
+    ffmpeg-path: ${FFMPEG_PATH:ffmpeg}
+    ffmpeg-timeout-seconds: ${FFMPEG_TIMEOUT_SECONDS:240}
+    default-fps: ${WORKER_DEFAULT_FPS:1}
+    concurrency: ${WORKER_CONCURRENCY:2}
+    max-messages-per-poll: ${SQS_MAX_MESSAGES_PER_POLL:5}
+    wait-time-seconds: ${SQS_WAIT_TIME_SECONDS:20}
+    visibility-timeout-seconds: ${SQS_VISIBILITY_TIMEOUT_SECONDS:300}
+    max-receive-count: ${SQS_MAX_RECEIVE_COUNT:3}
+    poll-error-backoff-ms: ${SQS_POLL_ERROR_BACKOFF_MS:3000}
+
+logging:
+  level:
+    root: INFO
+    com.fiapx.videoworker: ${LOG_LEVEL:INFO}
